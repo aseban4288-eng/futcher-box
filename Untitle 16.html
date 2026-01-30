@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>الآلة الذكية لتحليل القرارات</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to bottom,#111827,#1e293b);
+    color:white;
+    text-align:center;
+    direction:rtl;
+    padding:40px;
+}
+
+.container {
+    background:#0f172a;
+    width:500px;
+    margin:auto;
+    padding:30px;
+    border-radius:30px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.5);
+    border: 3px solid #6366f1;
+}
+
+h1 {
+    color:#6366f1;
+    margin-bottom:20px;
+}
+
+.input-box {
+    background:#1e293b;
+    padding:15px;
+    border-radius:20px;
+    margin:15px 0;
+    border:2px solid #4f46e5;
+}
+
+input {
+    width:90%;
+    padding:12px;
+    border-radius:15px;
+    border:none;
+    font-size:16px;
+    margin-top:8px;
+}
+
+button {
+    padding:12px 25px;
+    margin-top:15px;
+    border:none;
+    border-radius:15px;
+    font-size:16px;
+    background:#6366f1;
+    color:white;
+    cursor:pointer;
+    box-shadow:0 5px 10px rgba(0,0,0,0.3);
+}
+
+button:hover {background:#4f46e5;}
+
+.stage {margin-top:25px; padding:15px; border-radius:20px; transition: all 0.5s ease;}
+
+.hidden {display:none;}
+
+.result {
+    background:#1e293b;
+    padding:20px;
+    border-radius:20px;
+    text-align:right;
+    border:2px solid #4f46e5;
+    margin-top:15px;
+    line-height:1.5;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>🤖 الآلة الذكية</h1>
+
+<div id="stage1" class="input-box">
+<p>اكتبي قرارك الأول والثاني:</p>
+<input type="text" id="decision1" placeholder="القرار الأول"><br>
+<input type="text" id="decision2" placeholder="القرار الثاني"><br>
+<button onclick="analyze()">حلل القرار</button>
+</div>
+
+<div id="stage2" class="hidden stage">
+<p>⏳ الآلة تفكر وتحلل قراراتك...</p>
+</div>
+
+<div id="stage3" class="hidden stage result"></div>
+
+</div>
+
+<script>
+// دالة الصوت بنبرة رجل
+function speak(text){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "ar-SA";     // لغة عربية سعودية
+    utter.rate = 1;           // سرعة طبيعية
+    utter.pitch = 0.6;        // نبرة منخفضة = صوت رجل
+    utter.volume = 1;         // أعلى وضوح
+    speechSynthesis.speak(utter);
+}
+
+// تحليل القرار
+function analyzeDecision(decision){
+    decision = decision.toLowerCase();
+    let positives=["تعلم","تطوير","دراسة","نجاح","تدريب","مشروع","ابتكار","تحدي"];
+    let negatives=["تأجيل","راحة","تسويف","لا أسوي","ما أفعل"];
+    let score = 5; 
+    let posFound = [];
+    let negFound = [];
+
+    positives.forEach(word=>{
+        if(decision.includes(word)){
+            score += 2; 
+            posFound.push(word);
+        }
+    });
+    negatives.forEach(word=>{
+        if(decision.includes(word)){
+            score -= 2;
+            negFound.push(word);
+        }
+    });
+
+    if(score>10) score=10;
+    if(score<0) score=0;
+
+    let analysis="";
+    if(posFound.length>0) analysis+="إيجابيات: " + posFound.join(", ") + ". ";
+    if(negFound.length>0) analysis+="سلبيات: " + negFound.join(", ") + ". ";
+    if(analysis==="") analysis="قرار عام يحتاج لمزيد من التفاصيل.";
+
+    return {score, analysis};
+}
+
+// تشغيل التحليل
+function analyze(){
+    const d1 = document.getElementById("decision1").value.trim();
+    const d2 = document.getElementById("decision2").value.trim();
+
+    if(d1==="" && d2===""){
+        alert("يرجى إدخال قرار واحد على الأقل!");
+        return;
+    }
+
+    document.getElementById("stage1").classList.add("hidden");
+    const stage2=document.getElementById("stage2");
+    stage2.classList.remove("hidden");
+
+    setTimeout(()=>{
+        stage2.classList.add("hidden");
+        const stage3=document.getElementById("stage3");
+        stage3.classList.remove("hidden");
+
+        let text="📊 تحليل قراراتك:\n\n";
+
+        let res1=d1?analyzeDecision(d1):null;
+        let res2=d2?analyzeDecision(d2):null;
+
+        if(res1){
+            text+=`📘 القرار الأول: ${d1}\n${res1.analysis}\n🌟 تقييم التأثير: ${res1.score}/10\n\n`;
+        }
+
+        if(res2){
+            text+=`🚀 القرار الثاني: ${d2}\n${res2.analysis}\n🌟 تقييم التأثير: ${res2.score}/10\n\n`;
+        }
+
+        if(res1 && res2){
+            let finalDecision="";
+            if(res1.score>res2.score) finalDecision=`القرار الأفضل هو الأول: ${d1}`;
+            else if(res2.score>res1.score) finalDecision=`القرار الأفضل هو الثاني: ${d2}`;
+            else finalDecision="كلا القرارين متساويين في التأثير.";
+
+            text+=`📌 الرأي النهائي: ${finalDecision}\n\n`;
+        }
+
+        text+="الآلة لا تختار عنك… لكنها توضّح أثر قراراتك المستقبلية.";
+
+        stage3.innerHTML = text.replace(/\n/g,"<br>");
+
+        // تشغيل الصوت بنبرة رجل
+        speak(text);
+
+    },1800);
+}
+</script>
+
+</body>
+</html>
